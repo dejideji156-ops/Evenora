@@ -24,3 +24,6 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+## Database migrations
+
+This project has Supabase-specific SQL migrations in `supabase/migrations/`. Apply pending migrations to the linked Supabase project before deploying source changes that depend on them. Do not place Supabase Storage or auth-dependent SQL migrations in the Drizzle migration journal.
