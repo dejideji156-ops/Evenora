@@ -2,6 +2,9 @@ name: Build EVENORA Android APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - android/uptodown-release
 
 permissions:
   contents: read
