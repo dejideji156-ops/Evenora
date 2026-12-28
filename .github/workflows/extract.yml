@@ -11,18 +11,23 @@ jobs:
   extract:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Extract project
+      - name: Extract updated EVENORA source
         run: |
-          unzip -o EVENORA-complete-project.zip -d extracted
-          cp -a extracted/evenora-starter/. .
-          rm -rf extracted EVENORA-complete-project.zip
+          unzip -o evenora-uptodown-upgrade.zip -d extracted
+          SOURCE_DIR="$(dirname "$(find extracted -name package.json -print -quit)")"
+          test "$SOURCE_DIR" != "."
+          test -f "$SOURCE_DIR/package.json"
+          cp -a "$SOURCE_DIR"/. .
+          rm -rf extracted
 
-      - name: Save extracted files
+      - name: Commit extracted project
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Extract EVENORA project" || true
+          git commit -m "Extract EVENORA Android upgrade source" || true
           git push
+
