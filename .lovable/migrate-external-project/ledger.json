@@ -1,0 +1,93 @@
+[
+  {
+    "capability": "code",
+    "source": "React 18 + Vite SPA (src/App.tsx, styles.css)",
+    "outcome": "migrate to TanStack Start routes",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "schema",
+    "source": "supabase/schema.sql (9 tables, RLS, signup trigger)",
+    "outcome": "migrate to Lovable Cloud",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "records",
+    "source": "no export in archive",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "user supplies CSV/JSON table exports from Supabase, if an old database exists"
+  },
+  {
+    "capability": "auth identities",
+    "source": "Supabase email/password",
+    "outcome": "migrate to Lovable Cloud auth",
+    "status": "pending",
+    "next_action": "user supplies user export (emails + original IDs), if any users exist"
+  },
+  {
+    "capability": "authorization",
+    "source": "per-user RLS policies",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "cross-account read/write, self-upgrade and owner-only access checked with a test user"
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "private bucket evenora-private (no upload UI in source)",
+    "outcome": "recreate bucket + policies",
+    "status": "verified",
+    "next_action": "bucket and policies created; source had no upload screen"
+  },
+  {
+    "capability": "external providers",
+    "source": "none (payments, AI, email, calendar are schema placeholders only)",
+    "outcome": "none to preserve",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "public endpoints / webhooks / callbacks",
+    "source": "none",
+    "outcome": "none",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "schedules",
+    "source": "none",
+    "outcome": "none",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "secrets",
+    "source": "VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY (replaced auth/db provider)",
+    "outcome": "replaced by Lovable Cloud; none requested",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "PWA",
+    "source": "manifest.webmanifest, icon.svg, sw.js",
+    "outcome": "migrate manifest and icon; service worker registered only on the published site",
+    "status": "verified",
+    "next_action": "service worker only checkable after publishing"
+  },
+  {
+    "capability": "cutover",
+    "source": "n/a",
+    "outcome": "publish",
+    "status": "pending",
+    "next_action": "user publishes"
+  },
+  {
+    "capability": "verification",
+    "source": "n/a",
+    "outcome": "sign-up, CRUD, cross-user isolation",
+    "status": "pending",
+    "next_action": "sign-up and password-reset emails not exercised; Paystack not connected"
+  }
+]
