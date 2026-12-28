@@ -16,7 +16,7 @@ jobs:
 
       - name: Extract updated EVENORA source
         run: |
-          unzip -o evenora-uptodown-upgrade.zip -d extracted
+          unzip -o evenora-source-migration-fix.zip -d extracted
           SOURCE_DIR="$(dirname "$(find extracted -name package.json -print -quit)")"
           test "$SOURCE_DIR" != "."
           test -f "$SOURCE_DIR/package.json"
