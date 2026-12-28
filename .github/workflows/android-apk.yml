@@ -78,12 +78,12 @@ jobs:
         run: |
           mkdir -p android/app
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/evenora-release.jks
-          cat >> android/gradle.properties <<'EOF'
-          EVENORA_STORE_FILE=evenora-release.jks
-          EVENORA_KEY_ALIAS=${ANDROID_KEY_ALIAS}
-          EVENORA_STORE_PASSWORD=${ANDROID_KEYSTORE_PASSWORD}
-          EVENORA_KEY_PASSWORD=${ANDROID_KEY_PASSWORD}
-          EOF
+          {
+            echo "EVENORA_STORE_FILE=evenora-release.jks"
+            echo "EVENORA_KEY_ALIAS=$ANDROID_KEY_ALIAS"
+            echo "EVENORA_STORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
+            echo "EVENORA_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
+          } >> android/gradle.properties
           python3 - <<'PY'
           from pathlib import Path
           p = Path("android/app/build.gradle")
