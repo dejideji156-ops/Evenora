@@ -216,3 +216,134 @@ button,input,select{font:inherit}button{cursor:pointer}body{min-width:320px}
 
 /* Private document attachments */
 .ev-documents-panel{margin-top:18px}.ev-document-count{font-size:10px;font-weight:700;color:var(--muted-foreground);background:var(--muted);padding:6px 9px;border-radius:20px;white-space:nowrap}.ev-documents-empty{display:flex;align-items:center;gap:10px;padding:18px 3px;color:var(--muted-foreground);font-size:11px}.ev-document-list{display:grid}.ev-document-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-top:1px solid var(--border)}.ev-document-icon{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:var(--accent);color:var(--primary);display:grid;place-items:center}.ev-document-copy{min-width:0;flex:1}.ev-document-copy b,.ev-document-copy small{display:block;overflow-wrap:anywhere}.ev-document-copy b{font-size:11px}.ev-document-copy small{font-size:10px;color:var(--muted-foreground);margin-top:3px}.ev-document-download{padding:8px 10px;font-size:10px}.ev-file-picker input{width:100%;font:inherit}.ev-file-picker small{font-size:10px;color:var(--muted-foreground);font-weight:400}
+
+
+/* EVENORA 2026 interface refresh — consistent alignment, spacing and responsive surfaces. */
+:root {
+  --ev-space: 8px;
+  --radius: 18px;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--background); }
+.ev-app-shell { min-height: 100svh; }
+.ev-sidebar {
+  width: 264px;
+  padding: 26px 16px 18px;
+  gap: 4px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sidebar-border) transparent;
+}
+.ev-sidebar > .ev-brand { padding: 0 10px 18px; }
+.ev-sidebar > .ev-nav-label { margin: 14px 12px 8px; }
+.ev-sidebar > .ev-nav-item {
+  min-height: 43px;
+  padding: 10px 12px;
+  gap: 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 550;
+  transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+.ev-nav-item svg { width: 18px; height: 18px; flex: 0 0 18px; stroke-width: 1.9; }
+.ev-nav-item:hover { transform: translateX(2px); }
+.ev-nav-item.ev-active { background: color-mix(in oklab, var(--lilac) 17%, var(--sidebar)); box-shadow: inset 3px 0 var(--lilac-strong); color: white; }
+.ev-sidebar-bottom { padding-top: 16px; }
+.ev-profile-chip { border-top-color: color-mix(in oklab, var(--sidebar-border) 80%, transparent); padding: 16px 7px 12px; }
+.ev-main { min-width: 0; }
+.ev-topbar {
+  position: sticky; top: 0; z-index: 10;
+  height: 70px; padding: 0 clamp(20px, 4vw, 58px);
+  background: color-mix(in oklab, var(--card) 92%, transparent);
+  backdrop-filter: blur(16px);
+}
+.ev-content { width: min(100%, 1180px); padding: clamp(26px, 4vw, 52px) clamp(18px, 4vw, 54px) 64px; }
+.ev-welcome-row { align-items: center; margin-bottom: 28px; }
+.ev-welcome-row h1 { font-size: clamp(30px, 3vw, 39px); line-height: 1.12; letter-spacing: -.045em; }
+.ev-eyebrow { letter-spacing: .13em; font-size: 10px; }
+.ev-muted { font-size: 13px; line-height: 1.65; }
+.ev-primary, .ev-secondary, .ev-danger {
+  min-height: 43px; border-radius: 12px; padding: 11px 17px;
+  font-size: 12px; font-weight: 700; transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.ev-primary:hover, .ev-secondary:hover { transform: translateY(-1px); }
+.ev-summary-grid { gap: 16px; margin-bottom: 24px; }
+.ev-summary-card {
+  min-height: 104px; padding: 20px; border-radius: 18px; gap: 15px;
+  box-shadow: 0 5px 22px color-mix(in oklab, var(--foreground) 3%, transparent);
+}
+.ev-summary-icon { width: 44px; height: 44px; border-radius: 14px; flex: 0 0 44px; }
+.ev-summary-icon svg { width: 20px; height: 20px; }
+.ev-summary-card strong { font-size: 25px; line-height: 1.15; }
+.ev-summary-card small { font-size: 11px; margin-top: 5px; }
+.ev-panel {
+  border-radius: 19px; padding: clamp(17px, 2.4vw, 26px);
+  box-shadow: 0 7px 28px color-mix(in oklab, var(--foreground) 3.5%, transparent);
+}
+.ev-panel-head { margin-bottom: 20px; align-items: center; }
+.ev-panel h2 { font-size: 18px; letter-spacing: -.02em; }
+.ev-searchbox { min-height: 40px; border-radius: 11px; padding: 9px 12px; }
+.ev-searchbox input { font-size: 12px; }
+.ev-life-item { min-height: 66px; padding: 14px 4px; gap: 14px; }
+.ev-item-copy b { font-size: 13px; line-height: 1.4; }
+.ev-item-copy small { font-size: 11px; line-height: 1.45; }
+.ev-check-circle { width: 25px; height: 25px; flex: 0 0 25px; }
+.ev-status { font-size: 10px; padding: 6px 10px; }
+.ev-delete-button { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; }
+.ev-delete-button:hover { background: var(--destructive-soft); color: var(--destructive); }
+.ev-empty-state { padding: 54px 18px; }
+.ev-empty-icon { width: 54px; height: 54px; border-radius: 17px; }
+.ev-empty-state h3 { font-size: 16px; }
+.ev-modal { border: 1px solid var(--border); border-radius: 22px; padding: 26px; gap: 19px; }
+.ev-modal input, .ev-modal select, .ev-stack input, .ev-stack select { min-height: 44px; border-radius: 11px; font-size: 13px; }
+.ev-consistency-card { border-radius: 19px; padding: 20px 22px; }
+.ev-plan-card { border-radius: 18px; padding: 20px; }
+.ev-auth-card, .ev-setup-card { border-radius: 24px; }
+a, button { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid color-mix(in oklab, var(--ring) 75%, transparent); outline-offset: 3px; }
+
+@media (min-width: 761px) {
+  .ev-sidebar { position: sticky; top: 0; height: 100svh; }
+  .ev-sidebar-bottom { margin-top: 24px; }
+}
+@media (max-width: 760px) {
+  .ev-app-shell { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .ev-sidebar {
+    height: calc(72px + env(safe-area-inset-bottom));
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    gap: 6px;
+    background: color-mix(in oklab, var(--sidebar) 96%, transparent);
+    backdrop-filter: blur(18px);
+  }
+  .ev-sidebar > .ev-nav-item {
+    flex: 0 0 54px; width: 54px; min-width: 54px; height: 48px;
+    border-radius: 15px; gap: 0; font-size: 0;
+  }
+  .ev-sidebar > .ev-nav-item svg { width: 21px; height: 21px; }
+  .ev-nav-item.ev-active { background: color-mix(in oklab, var(--lilac) 18%, var(--sidebar)); box-shadow: inset 0 -3px var(--lilac-strong); }
+  .ev-topbar { height: 62px; padding: 0 17px; }
+  .ev-content { padding: 27px 16px 34px; }
+  .ev-welcome-row { align-items: stretch; gap: 16px; margin-bottom: 21px; }
+  .ev-welcome-row h1 { font-size: 31px; }
+  .ev-add-main { width: 100%; min-height: 47px; }
+  .ev-summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+  .ev-summary-card { min-height: 104px; padding: 13px 10px; align-items: flex-start; gap: 8px; }
+  .ev-summary-icon { width: 34px; height: 34px; flex-basis: 34px; border-radius: 11px; }
+  .ev-summary-icon svg { width: 17px; height: 17px; }
+  .ev-summary-card strong { font-size: 20px; }
+  .ev-summary-card small { font-size: 9px; line-height: 1.35; }
+  .ev-panel { padding: 17px 15px; border-radius: 17px; }
+  .ev-panel-head { gap: 13px; }
+  .ev-panel-head > * { width: 100%; }
+  .ev-searchbox, .ev-searchbox input { width: 100%; min-width: 0; }
+  .ev-life-item { gap: 10px; }
+  .ev-consistency-card { padding: 16px; }
+}
+@media (max-width: 380px) {
+  .ev-content { padding-left: 12px; padding-right: 12px; }
+  .ev-summary-grid { gap: 6px; }
+  .ev-summary-card { padding: 10px 7px; }
+  .ev-summary-card small { font-size: 8px; }
+  .ev-sidebar { padding-left: 7px; padding-right: 7px; }
+  .ev-sidebar > .ev-nav-item { flex-basis: 49px; width: 49px; min-width: 49px; }
+}
