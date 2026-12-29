@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useRouteContext } from "@tanstack/react-router";
 import {
-  AlertTriangle, BarChart3, Briefcase, CalendarDays, Car, Check, CreditCard, FileText,
+  AlertTriangle, BarChart3, Briefcase, CalendarDays, Car, Check, ChevronRight, CreditCard, FileText,
   GraduationCap, Home, LogOut, Plane, Repeat, Settings2, ShieldCheck, ShoppingCart, Target,
   Users, Wallet, Wrench,
 } from "lucide-react";
