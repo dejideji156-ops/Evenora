@@ -1,20 +1,23 @@
-name: Build EVENORA Android APK
+name: Validate EVENORA Cloudflare build
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - 'android/uptodown-release-v2'
   push:
     branches:
-      - 'android/uptodown-release*'
+      - 'android/evenora-repair-v1'
 
 permissions:
   contents: read
 
 concurrency:
-  group: evenora-android-${{ github.ref }}
+  group: evenora-cloudflare-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  android:
+  validate:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -24,51 +27,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-      - name: Install project and native dependencies
+      - name: Install dependencies
         run: npm install --legacy-peer-deps
-      - name: Type-check application source
+      - name: Type-check application
         run: npx tsc --noEmit
-
-      - name: Prepare Capacitor host page
+      - name: Build the real EVENORA application
+        run: npm run build
+      - name: Verify the generated app shell
         run: |
-          mkdir -p dist
-          cat > dist/index.html <<'HTML'
-          <!doctype html>
-          <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827"><title>EVENORA</title></head><body></body></html>
-          HTML
-      - name: Generate and sync Android project
-        run: |
-          npx cap add android
-          npx cap sync android
-      - name: Set package version and release signing
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path('android/app/build.gradle')
-          s = p.read_text()
-          s = s.replace('versionCode 1', 'versionCode 2')
-          s = s.replace('versionName "1.0"', 'versionName "1.0.1"')
-          s = s.replace('buildTypes {', '''buildTypes {
-                  release {
-                      signingConfig signingConfigs.debug
-                      minifyEnabled false
-                  }''', 1)
-          p.write_text(s)
-          PY
-      - name: Build signed release APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: EVENORA-Uptodown-APK-v2
-          path: android/app/build/outputs/apk/release/app-release.apk
-          if-no-files-found: error
-          retention-days: 30
+          test -s dist/client/index.html
+          grep -q 'EVENORA' dist/client/index.html
+      - name: Validate Cloudflare Worker bundle without deploying
+        run: npx wrangler deploy --dry-run
