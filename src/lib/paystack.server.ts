@@ -11,10 +11,7 @@ import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { convertSubunits, isPaymentMode, nextPeriodEnd, type BillingInterval, type PaymentMode } from "@/lib/plans";
 
-const GATEWAY_URL = "https://connector-gateway.lovable.dev/paystack";
-const PUBLISHED_URL = "https://project--9aed501b-924b-4df2-b805-da9b095ba7da.lovable.app";
-// The app's other published hosts (its lovable.app subdomain and custom domains) go here.
-const APP_HOSTS: string[] = ["evenora-life-atlas.lovable.app"];
+const PAYSTACK_API_URL = "https://api.paystack.co";
 
 /** An error whose message is safe to show to the person using the app. */
 export class BillingError extends Error {}
@@ -27,18 +24,16 @@ class PaystackError extends Error {
 }
 
 export function paystackConfigured(): boolean {
-  return Boolean(process.env["LOVABLE_API_KEY"] && process.env["PAYSTACK_CONNECTION_KEY"]);
+  return Boolean(process.env["PAYSTACK_SECRET_KEY"]);
 }
 
 async function paystack(path: string, init: { method?: string; body?: unknown } = {}): Promise<unknown> {
-  const lovableKey = process.env["LOVABLE_API_KEY"];
-  const connectionKey = process.env["PAYSTACK_CONNECTION_KEY"];
-  if (!lovableKey || !connectionKey) throw new BillingError("Payments aren't connected yet.");
-  const response = await fetch(`${GATEWAY_URL}/${path}`, {
+  const secretKey = process.env["PAYSTACK_SECRET_KEY"];
+  if (!secretKey) throw new BillingError("Payments aren't connected yet.");
+  const response = await fetch(`${PAYSTACK_API_URL}/${path}`, {
     method: init.method ?? "GET",
     headers: {
-      Authorization: `Bearer ${lovableKey}`,
-      "X-Connection-Api-Key": connectionKey,
+      Authorization: `Bearer ${secretKey}`,
       "Content-Type": "application/json",
     },
     ...(init.body ? { body: JSON.stringify(init.body) } : {}),
@@ -85,17 +80,32 @@ function asInterval(value: string | null): BillingInterval {
   return value === "yearly" ? "yearly" : "monthly";
 }
 
-/** Accepts only the app's own hosts; anything else falls back to the published app. */
+/** Only configured HTTPS app origins may receive a Paystack return redirect. */
 export function returnOrigin(browserOrigin: string): string {
-  if (!URL.canParse(browserOrigin)) return PUBLISHED_URL;
-  const { protocol, hostname, origin } = new URL(browserOrigin);
-  const projectId = process.env["__LOVABLE_PROJECT_ID"] ?? "";
-  const publishedHost = new URL(PUBLISHED_URL).hostname;
-  const appDomain = publishedHost.split(".").slice(1).join(".").replaceAll(".", "\\.");
-  const previewHost = new RegExp(`^id-preview(-[a-z0-9]+)?--${projectId}(\\.[a-z0-9-]+)?\\.${appDomain}$`);
-  const ownHost =
-    (projectId !== "" && previewHost.test(hostname)) || hostname === publishedHost || APP_HOSTS.includes(hostname);
-  return protocol === "https:" && ownHost ? origin : PUBLISHED_URL;
+  const configuredAppUrl = process.env["APP_URL"];
+  if (!configuredAppUrl || !URL.canParse(configuredAppUrl)) {
+    throw new BillingError("The app return address has not been configured yet.");
+  }
+  const fallback = new URL(configuredAppUrl);
+  if (fallback.protocol !== "https:") {
+    throw new BillingError("The app return address must use HTTPS.");
+  }
+  const allowedOrigins = new Set([
+    fallback.origin,
+    ...(process.env["APP_ALLOWED_ORIGINS"] ?? "")
+      .split(",")
+      .map((value) => value.trim())
+      .filter((value) => value.length > 0)
+      .filter((value) => URL.canParse(value))
+      .map((value) => new URL(value))
+      .filter((value) => value.protocol === "https:")
+      .map((value) => value.origin),
+  ]);
+  if (URL.canParse(browserOrigin)) {
+    const candidate = new URL(browserOrigin);
+    if (candidate.protocol === "https:" && allowedOrigins.has(candidate.origin)) return candidate.origin;
+  }
+  return fallback.origin;
 }
 
 export async function getPaymentMode(): Promise<PaymentMode> {
