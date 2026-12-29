@@ -43,7 +43,6 @@ export async function scheduleLifeItemReminder(id: string, title: string, dueDat
 export async function pickNativeDocument(): Promise<File | null> {
   if (!isNativeAndroid()) return null;
   const result = await FilePicker.pickFiles({
-    multiple: false,
     readData: true,
     types: [
       "application/pdf", "image/*", "application/msword",
