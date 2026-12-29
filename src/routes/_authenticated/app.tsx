@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { CalendarDays, Check, CircleAlert, Clock3, Download, FileText, Plus, Search, Sparkles, Trash2, X } from "lucide-react";
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { isNativeAndroid, pickNativeDocument, scheduleLifeItemReminder, shareLifeItem } from "@/lib/native-android";
 import { AppShell } from "@/components/AppShell";
 import { supabase } from "@/integrations/supabase/client";
 import { getConsistencyStats, getLocalDateKey } from "@/lib/date";
@@ -138,13 +139,25 @@ function Workspace() {
           throw new Error(`The record was not saved because document details could not be stored: ${metadataError.message}`);
         }
       }
+      return created.id as string;
     },
-    onSuccess: () => {
+    onSuccess: async (createdId) => {
       setTitle("");
       setDue("");
       setSelectedFile(null);
       setShowAdd(false);
-      setMessage(selectedFile ? "Record and private document saved to your EVENORA account." : "Saved to your EVENORA account.");
+      let savedMessage = selectedFile ? "Record and private document saved to your EVENORA account." : "Saved to your EVENORA account."; 
+      if (due && isNativeAndroid()) {
+        try {
+          const reminder = await scheduleLifeItemReminder(createdId, title.trim(), due);
+          if (reminder === "scheduled") savedMessage += " An Android notification is set for 9:00 AM on the due date.";
+          else if (reminder === "permission-denied") savedMessage += " Allow notifications in Android settings to receive due-date alerts.";
+          else if (reminder === "past") savedMessage += " The due date has already passed, so no notification was scheduled.";
+        } catch {
+          savedMessage += " The record was saved, but Android could not schedule its notification.";
+        }
+      }
+      setMessage(savedMessage);
       void refresh();
       if (selectedFile) void queryClient.invalidateQueries({ queryKey: ["documents", user.id] });
     },
@@ -367,6 +380,9 @@ function Workspace() {
                       </small>
                     </div>
                     <span className={`ev-status ev-${item.status}`}>{item.status.replace("_", " ")}</span>
+                    <button className="ev-delete-button" type="button" onClick={() => { void shareLifeItem(item.title, `${item.kind.replace("_", " ")}${item.due_date ? ` · Due ${item.due_date}` : ""} · ${item.status}`); }} aria-label={`Share ${item.title}`} title="Share record">
+                      <span aria-hidden="true">↗</span>
+                    </button>
                     <button
                       className="ev-delete-button"
                       onClick={() => {
@@ -470,21 +486,36 @@ function Workspace() {
             {kind === "document" && (
               <label className="ev-file-picker">
                 Attach a file (optional)
-                <input
-                  type="file"
-                  accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx,.csv,.txt"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0] ?? null;
-                    if (file && file.size > 10 * 1024 * 1024) {
-                      setSelectedFile(null);
-                      setMessage("Choose a file smaller than 10 MB.");
-                      e.currentTarget.value = "";
-                    } else {
-                      setSelectedFile(file);
-                      setMessage("");
-                    }
-                  }}
-                />
+                {isNativeAndroid() ? (
+                  <button type="button" className="ev-secondary" onClick={() => {
+                    void pickNativeDocument().then((file) => {
+                      if (!file) return;
+                      if (file.size > 10 * 1024 * 1024) {
+                        setSelectedFile(null);
+                        setMessage("Choose a file smaller than 10 MB.");
+                      } else {
+                        setSelectedFile(file);
+                        setMessage("");
+                      }
+                    }).catch((error: unknown) => setMessage(error instanceof Error ? error.message : "We couldn’t open Android’s file picker."));
+                  }}>Choose from device</button>
+                ) : (
+                  <input
+                    type="file"
+                    accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx,.csv,.txt"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0] ?? null;
+                      if (file && file.size > 10 * 1024 * 1024) {
+                        setSelectedFile(null);
+                        setMessage("Choose a file smaller than 10 MB.");
+                        e.currentTarget.value = "";
+                      } else {
+                        setSelectedFile(file);
+                        setMessage("");
+                      }
+                    }}
+                  />
+                )}
                 <small>{selectedFile ? `${selectedFile.name} · ${(selectedFile.size / 1024 / 1024).toFixed(2)} MB` : "PDF, images, Office files or text · up to 10 MB"}</small>
               </label>
             )}
