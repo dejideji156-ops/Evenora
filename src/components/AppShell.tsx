@@ -5,11 +5,12 @@ import {
   GraduationCap, Home, LogOut, Plane, Repeat, Settings2, ShieldCheck, ShoppingCart, Target,
   Users, Wallet, Wrench,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Brand } from "@/components/Brand";
 import { supabase } from "@/integrations/supabase/client";
 import { isOwnerQuery, profileQuery } from "@/lib/account-queries";
 import { sections, type Section } from "@/lib/sections";
+import { listenForAndroidBackButton } from "@/lib/native-android";
 
 const sectionIcons: Record<string, ReactNode> = {
   Today: <CalendarDays />, Tasks: <Check />, Bills: <Wallet />, Subscriptions: <Repeat />,
@@ -39,6 +40,8 @@ export function AppShell({
   const profile = useQuery(profileQuery(user.id));
   const owner = useQuery(isOwnerQuery(user.id));
   const email = user.email ?? "";
+
+  useEffect(() => listenForAndroidBackButton(), []);
 
   async function signOut() {
     await queryClient.cancelQueries();
