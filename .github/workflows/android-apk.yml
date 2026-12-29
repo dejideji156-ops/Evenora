@@ -2,6 +2,9 @@ name: Validate EVENORA Cloudflare build
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - 'android/uptodown-release-v2'
   push:
     branches:
       - 'android/evenora-repair-v1'
