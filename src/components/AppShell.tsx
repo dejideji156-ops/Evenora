@@ -5,7 +5,7 @@ import {
   GraduationCap, Home, LogOut, Plane, Repeat, Settings2, ShieldCheck, ShoppingCart, Target,
   Users, Wallet, Wrench,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Brand } from "@/components/Brand";
 import { supabase } from "@/integrations/supabase/client";
 import { isOwnerQuery, profileQuery } from "@/lib/account-queries";
