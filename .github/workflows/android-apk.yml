@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: evenora-cloudflare-\${{ github.ref }}
+  group: evenora-cloudflare-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
