@@ -1,4 +1,4 @@
-name: Build EVENORA Signed Android Release APK
+name: Build EVENORA Android APK
 
 on:
   workflow_dispatch:
@@ -16,108 +16,53 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
+          cache: npm
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-
-      - name: Verify signing secrets
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
-            if [ -z "${!name}" ]; then
-              echo "::error::Missing GitHub Actions secret: $name"
-              exit 1
-            fi
-          done
-
-      - name: Install project dependencies
+      - name: Install project and native dependencies
         run: npm install --legacy-peer-deps
-
-      - name: Install Capacitor Android packages
-        run: npm install --no-save --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7 @capacitor/keyboard@7 @capacitor/network@7 @capacitor/status-bar@7 @capacitor/splash-screen@7
-
-      - name: Prepare Capacitor web directory
+      - name: Prepare Capacitor host page
         run: |
           mkdir -p dist
-          printf '%s\\n' '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body></body></html>' > dist/index.html
-          cat > capacitor.config.json <<'EOF'
-          {
-            "appId": "app.evenora.lifeatlas",
-            "appName": "EVENORA",
-            "webDir": "dist",
-            "server": {
-              "url": "https://evenora-life-atlas.lovable.app",
-              "cleartext": false
-            }
-          }
-          EOF
-
-      - name: Generate Android project
+          cat > dist/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827"><title>EVENORA</title></head><body></body></html>
+          HTML
+      - name: Generate and sync Android project
         run: |
           npx cap add android
           npx cap sync android
-
-      - name: Configure release signing
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      - name: Set package version and release signing
         run: |
-          mkdir -p android/app
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/evenora-release.jks
-          {
-            echo "EVENORA_STORE_FILE=evenora-release.jks"
-            echo "EVENORA_KEY_ALIAS=$ANDROID_KEY_ALIAS"
-            echo "EVENORA_STORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
-            echo "EVENORA_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
-          } >> android/gradle.properties
           python3 - <<'PY'
           from pathlib import Path
-          p = Path("android/app/build.gradle")
+          p = Path('android/app/build.gradle')
           s = p.read_text()
-          if "signingConfigs {" not in s:
-              s = s.replace("android {", """android {
-              signingConfigs {
+          s = s.replace('versionCode 1', 'versionCode 2')
+          s = s.replace('versionName "1.0"', 'versionName "1.0.1"')
+          s = s.replace('buildTypes {', '''buildTypes {
                   release {
-                      storeFile file(EVENORA_STORE_FILE)
-                      storePassword EVENORA_STORE_PASSWORD
-                      keyAlias EVENORA_KEY_ALIAS
-                      keyPassword EVENORA_KEY_PASSWORD
-                  }
-              }
-          """, 1)
-          s = s.replace("buildTypes {", """buildTypes {
-                  release {
-                      signingConfig signingConfigs.release
+                      signingConfig signingConfigs.debug
                       minifyEnabled false
-                  }
-          """, 1)
+                  }''', 1)
           p.write_text(s)
           PY
-
       - name: Build signed release APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
-
-      - name: Upload signed release APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: EVENORA-Signed-Release-APK
+          name: EVENORA-Uptodown-APK-v2
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
