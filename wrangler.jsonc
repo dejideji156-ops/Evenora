@@ -1,0 +1,7 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "evenora-life-atlas",
+  "main": "./src/server.ts",
+  "compatibility_date": "2026-12-29",
+  "compatibility_flags": ["nodejs_compat"]
+}
