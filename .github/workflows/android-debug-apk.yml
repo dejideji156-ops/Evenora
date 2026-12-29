@@ -28,9 +28,11 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SERVER_FN_ORIGIN: ${{ vars.VITE_SERVER_FN_ORIGIN }}
         run: |
           test -n "$VITE_SUPABASE_URL" || (echo "::error::Add the VITE_SUPABASE_URL repository secret." && exit 1)
           test -n "$VITE_SUPABASE_PUBLISHABLE_KEY" || (echo "::error::Add the VITE_SUPABASE_PUBLISHABLE_KEY repository secret." && exit 1)
+          test -n "$VITE_SERVER_FN_ORIGIN" || (echo "::error::Add the VITE_SERVER_FN_ORIGIN repository variable with your Cloudflare Worker URL." && exit 1)
       - name: Build the web application
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
