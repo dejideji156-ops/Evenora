@@ -27,15 +27,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
       - name: Install dependencies
-        run: npm install --legacy-peer-deps
+        run: bun install --frozen-lockfile
       - name: Type-check application
-        run: npx tsc --noEmit
+        run: bunx tsc --noEmit
       - name: Build the real EVENORA application
-        run: npm run build
+        run: bun run build
       - name: Verify the generated app shell
         run: |
           test -s dist/client/index.html
           grep -q 'EVENORA' dist/client/index.html
       - name: Validate Cloudflare Worker bundle without deploying
-        run: npx wrangler deploy --dry-run
+        run: bunx wrangler deploy --dry-run
