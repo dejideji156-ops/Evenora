@@ -1,19 +1,27 @@
 # EVENORA Android build
 
-This repository builds an Android APK using Capacitor and GitHub Actions.
+## Build the Uptodown APK
 
-## Build
-1. Open the **Actions** tab.
+1. Open the repository's **Actions** tab.
 2. Select **Build EVENORA Android APK**.
-3. Tap **Run workflow** on branch `android/uptodown-release`.
-4. When the run finishes successfully, open its run page and download the `EVENORA-Android-APK` artifact.
+3. Run the workflow on `android/uptodown-release`, or wait for the branch push to start it.
+4. When it succeeds, download the `EVENORA-Uptodown-APK-v2` artifact.
+
+## Native Android capabilities included in this branch
+
+- Android local notifications for new records with a due date (scheduled for 9:00 AM local time on the due date, subject to Android notification permission).
+- Android system document picker for attachments, with the existing 10 MB upload limit and private Supabase Storage upload.
+- Android Sharesheet for sharing a record.
+- Android system Back-button handling.
 
 ## Important architecture note
-The Android shell loads the existing hosted EVENORA application at
-`https://evenora-life-atlas.lovable.app`. This keeps the hosted application origin
-for its existing server-side routes, authentication and payment processing. The app
-therefore requires an internet connection and is not a fully offline standalone build.
 
-The generated APK is a debug-signed test build. Before commercial distribution,
-create a protected release keystore and build a signed release APK. Never commit
-payment secrets, Supabase service-role keys, or keystore passwords to this repository.
+EVENORA currently uses its hosted TanStack Start service for authentication, server functions, and payment processing. The Capacitor shell therefore keeps the hosted service origin. This is a hybrid Android app: the listed device capabilities are native Android plugins, while account data and server-side operations remain online. This branch does not claim full offline access to cloud records.
+
+## Package identity and version
+
+- Application ID: `app.evenora.lifeatlas` (kept consistent with the earlier Android workflow).
+- Version code: `2`.
+- Version name: `1.0.1`.
+
+The workflow signs the release APK with the standard debug signing key so it can be built without repository secrets. For a long-term public release, use a private release keystore and keep its credentials in GitHub Actions secrets. Do not commit payment secrets, Supabase service-role keys, or signing credentials.
