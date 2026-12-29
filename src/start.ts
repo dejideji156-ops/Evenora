@@ -3,7 +3,7 @@ import {
   createMiddleware,
   type CustomFetch,
 } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
+import { getRequest, setResponseHeader } from "@tanstack/react-start/server";
 
 import { renderErrorPage } from "./lib/error-page";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
@@ -12,7 +12,6 @@ function allowedAppOrigins(): Set<string> {
   const configured = [
     process.env["APP_URL"] ?? "",
     ...(process.env["APP_ALLOWED_ORIGINS"] ?? "").split(","),
-    // Capacitor's Android and iOS local WebView origins.
     "https://localhost",
     "http://localhost",
     "capacitor://localhost",
@@ -30,13 +29,11 @@ function corsHeaders(origin: string, requestedHeaders?: string | null): Headers 
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": requestedHeaders || "Content-Type, Authorization",
     "Access-Control-Max-Age": "86400",
+    Vary: "Origin",
   });
-  headers.append("Vary", "Origin");
   return headers;
 }
 
-// Native WebViews load the UI from the APK but send authenticated server-function
-// requests to the separately hosted Cloudflare Worker.
 const corsMiddleware = createMiddleware().server(async ({ next }) => {
   const request = getRequest();
   const origin = request.headers.get("origin");
@@ -50,26 +47,14 @@ const corsMiddleware = createMiddleware().server(async ({ next }) => {
     });
   }
 
-  const response = await next();
-  if (!allowed || !origin) return response;
-
-  const headers = new Headers(response.headers);
-  for (const [key, value] of corsHeaders(origin, request.headers.get("access-control-request-headers"))) {
-    if (key.toLowerCase() === "vary" && headers.has("vary")) {
-      headers.set("Vary", `${headers.get("Vary")}, ${value}`);
-    } else {
-      headers.set(key, value);
-    }
+  if (allowed && origin) {
+    const headers = corsHeaders(origin, request.headers.get("access-control-request-headers"));
+    headers.forEach((value, key) => setResponseHeader(key, value));
   }
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
+
+  return next();
 });
 
-// Server functions are same-origin by default. For the packaged Android/iOS app,
-// explicitly allow only the deployed app origin and the known Capacitor WebView origins.
 const appOriginGuard = createMiddleware({ type: "function" }).server(async ({ next }) => {
   const request = getRequest();
   const origin = request.headers.get("origin");
@@ -94,10 +79,8 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
   }
 });
 
-// On Android/iOS, route server-function RPC calls to the Cloudflare Worker.
-// In the browser, leave requests same-origin.
 const serverFnFetch: CustomFetch = (url, init) => {
-  const apiOrigin = import.meta.env.VITE_SERVER_FN_ORIGIN;
+  const apiOrigin = import.meta.env["VITE_SERVER_FN_ORIGIN"];
   if (typeof window !== "undefined" && apiOrigin) {
     return fetch(new URL(String(url), apiOrigin), init);
   }
