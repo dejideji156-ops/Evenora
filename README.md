@@ -1,29 +1,58 @@
-# Evenora Life Atlas
+# EVENORA — Your Life Atlas
 
-/skill:migrate-external-project Source: code archive. Migrate the attached project into Lovable.
+EVENORA is a life-management application for organising tasks, bills, subscriptions, repairs, documents, household responsibilities, appointments, goals and other important details in one workspace.
 
-This project was built with [Lovable](https://lovable.dev).
+## Technology
+- React 19 + TanStack Start
+- Supabase Authentication, PostgreSQL and private Storage
+- Cloudflare Workers for the application server
+- Paystack for subscription payments
+- Capacitor for Android packaging
 
-**Live app**: https://evenora-life-atlas.lovable.app
+## Environment
 
-## Build with Lovable
+See `.env.example` for the complete variable list.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/9aed501b-924b-4df2-b805-da9b095ba7da).
+Public build-time settings:
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+- `VITE_SERVER_FN_ORIGIN` (Cloudflare Worker URL)
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+Server-only settings:
+- `SUPABASE_URL`
+- `SUPABASE_PUBLISHABLE_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `PAYSTACK_SECRET_KEY`
+- `APP_URL`
+- `APP_ALLOWED_ORIGINS`
 
-## Development
+Never expose service-role or Paystack secret keys to browser code or an Android package.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Database setup
+
+For a brand-new Supabase project, apply the migrations in `supabase/migrations/` in filename order. The consolidated baseline creates the existing EVENORA schema, RLS policies, auth triggers, billing tables, verification tables and private document bucket.
+
+**Do not apply the fresh-project baseline to an existing database.** For an existing database, inspect its migration history and apply only missing migrations. Creating a new Supabase project does not transfer old users, records, or stored files.
+
+## Local development
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+npm install --legacy-peer-deps
 npm run dev
 ```
-## Database migrations
 
-This project has Supabase-specific SQL migrations in `supabase/migrations/`. Apply pending migrations to the linked Supabase project before deploying source changes that depend on them. Do not place Supabase Storage or auth-dependent SQL migrations in the Drizzle migration journal.
+## Validation
+
+```sh
+npx tsc --noEmit
+npm test
+npm run build
+```
+
+## Cloudflare deployment
+
+The Worker is configured in `wrangler.jsonc`. Deploy only after Cloudflare credentials and all runtime variables/secrets have been configured. A successful local build does not prove the deployed Worker can reach Supabase or Paystack.
+
+## Android
+
+Capacitor is configured to package the locally built client from `dist/client`; the Android native platform still needs to be generated/synced and built before an APK can be produced.
